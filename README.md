@@ -1,20 +1,52 @@
-# ระบบแจ้งซ่อมคอมพิวเตอร์และอุปกรณ์ของวิทยาลัย (College Repair System)
+# ระบบแจ้งซ่อมคอมพิวเตอร์และอุปกรณ์ของวิทยาลัย
 
-## โครงสร้างโปรเจกต์
-- src/ : ซอร์สโค้ด Back-End
-- docs/uml/ : แผนภาพ UML (.png, .drawio)
-- docs/postman/ : ชุดทดสอบ Postman Collection
+ใบงานที่ 2 วิชาการพัฒนาซอฟต์แวร์ด้วยเทคโนโลยี Back-End
 
-## วิธีติดตั้งและรันโปรเจกต์
-1. ติดตั้งแพ็กเกจ: npm install express
-2. รันเซิร์ฟเวอร์: node src/app.js (ทำงานที่ http://localhost:3000)
+ผู้จัดทำ ____________________ รหัสนักศึกษา ____________________ ชั้น ปวส.1
 
-## ตารางเทียบ Use Case และ API Endpoints (สัปดาห์ที่ 2)
+## วิธีรัน
 
-| Use Case (สัปดาห์ที่ 1) | HTTP Method | Endpoint | คำอธิบาย | Status (สำเร็จ / ผิดพลาด) |
-| :--- | :--- | :--- | :--- | :--- |
-| แจ้งซ่อมคอมพิวเตอร์ | POST | /api/v1/repair-requests | สร้างคำขอแจ้งซ่อมใหม่ (สถานะเริ่มต้น pending) | 201 / 400 |
-| ดูรายการแจ้งซ่อม / ค้นหาตามสถานะ | GET | /api/v1/repair-requests | ดึงรายการทั้งหมด หรือกรองด้วย ?status=... | 200 / 400 |
-| ดูรายละเอียดคำขอแจ้งซ่อม | GET | /api/v1/repair-requests/:id | ดึงข้อมูลคำขอแจ้งซ่อมตามรหัส id | 200 / 404 |
-| อัปเดตสถานะและผลการซ่อม | PUT | /api/v1/repair-requests/:id | แก้ไข status, technicianId, resultNote | 200 / 400, 404 |
-| ยกเลิกคำขอแจ้งซ่อม | DELETE | /api/v1/repair-requests/:id | ลบคำขอแจ้งซ่อม (ลบได้เฉพาะสถานะ pending) | 204 / 404, 409 |
+ใช้ Node.js 22 ขึ้นไป เปิด Terminal ในโฟลเดอร์โปรเจกต์แล้วรัน
+
+```sh
+npm install
+npm run dev
+```
+
+เปิด http://localhost:3000/api/v1/repair-requests เพื่อดูรายการตัวอย่าง ข้อมูลเก็บในหน่วยความจำและจะเริ่มใหม่เมื่อปิดเซิร์ฟเวอร์
+
+## ตาราง Endpoint
+
+ทุกเส้นทางขึ้นต้นด้วย `/api/v1`
+
+| งาน | Method | Endpoint | HTTP |
+|---|---|---|---|
+| ดูรายการ กรองด้วย status และ roomId ได้ | GET | /repair-requests | 200 |
+| ดูรายละเอียด | GET | /repair-requests/:id | 200, 404 |
+| แจ้งซ่อม | POST | /repair-requests | 201, 400 |
+| รับงานหรืออัปเดตสถานะ | PUT | /repair-requests/:id | 200, 400, 404 |
+| ยกเลิกคำขอ | DELETE | /repair-requests/:id | 204, 404, 409 |
+
+## ตัวอย่างแจ้งซ่อม
+
+ส่ง JSON โดยตั้ง Content-Type เป็น application/json
+
+```json
+{
+  "computerId": "LAB2-PC05",
+  "roomId": "LAB2",
+  "reporterId": "tch001",
+  "symptom": "จอฟ้าแล้วรีสตาร์ทเอง"
+}
+```
+
+ใช้ requestId จาก data ในผลตอบกลับเพื่อดู แก้ไข หรือลบคำขอ สถานะที่ใช้ได้คือ รอดำเนินการ, กำลังซ่อม, รออะไหล่ และ ซ่อมเสร็จ เมื่อกำหนด technicianId แล้ว การยกเลิกจะได้ 409
+
+## ทดสอบ
+
+เปิดเซิร์ฟเวอร์ไว้ นำเข้า [Repair API Collection](docs/postman/Repair-API.postman_collection.json) ใน Postman แล้วกด Run collection ให้ครบ 8 รายการตามลำดับ ดู [ผลการรันด้วย Newman](docs/postman/newman-results.png)
+
+## แผนภาพ UML
+
+- [Use Case Diagram](docs/uml/usecase-diagram.png)
+- [Class Diagram](docs/uml/2usecase-diagram..png)
