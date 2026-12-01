@@ -1,0 +1,202 @@
+{
+  "info": {
+    "name": "Repair API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000/api/v1"
+    },
+    {
+      "key": "requestId",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "01 List repair requests",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/repair-requests"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "pm.test('List is an array', () => pm.expect(pm.response.json().data).to.be.an('array'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "02 Create repair request",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/repair-requests",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"computerId\": \"LAB2-PC05\",\n  \"roomId\": \"LAB2\",\n  \"reporterId\": \"tch001\",\n  \"symptom\": \"จอฟ้าแล้วรีสตาร์ทเอง\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 201', () => pm.response.to.have.status(201));",
+              "const item = pm.response.json().data;",
+              "pm.test('New request ID and initial status', () => {",
+              "  pm.expect(item.requestId).to.be.a('number');",
+              "  pm.expect(item.status).to.eql('รอดำเนินการ');",
+              "});",
+              "pm.collectionVariables.set('requestId', item.requestId);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "03 Read created request",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/repair-requests/{{requestId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "pm.test('Correct request', () => pm.expect(pm.response.json().data.requestId).to.eql(Number(pm.collectionVariables.get('requestId'))));",
+              "pm.test('Under 500 ms', () => pm.expect(pm.response.responseTime).to.be.below(500));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "04 Update status",
+      "request": {
+        "method": "PUT",
+        "url": "{{baseUrl}}/repair-requests/{{requestId}}",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"status\": \"รออะไหล่\",\n  \"resultNote\": \"ต้องเปลี่ยน RAM\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "pm.test('Status updated', () => pm.expect(pm.response.json().data.status).to.eql('รออะไหล่'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "05 Reject incomplete request",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/repair-requests",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"computerId\": \"LAB2-PC05\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 400', () => pm.response.to.have.status(400));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "06 Unknown request",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/repair-requests/99999"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 404', () => pm.response.to.have.status(404));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "07 Cancel unassigned request",
+      "request": {
+        "method": "DELETE",
+        "url": "{{baseUrl}}/repair-requests/{{requestId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 204', () => pm.response.to.have.status(204));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "08 Read cancelled request",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/repair-requests/{{requestId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 404', () => pm.response.to.have.status(404));"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
