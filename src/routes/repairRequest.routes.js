@@ -1,17 +1,10 @@
-﻿const express = require("express");
-const router = express.Router();
-const {
-  createRepairRequest,
-  getAllRepairRequests,
-  getRepairRequestById,
-  updateRepairRequest,
-  deleteRepairRequest
-} = require("../controllers/repairRequest.controller");
+const router = require('express').Router();
+const controller = require('../controllers/repairRequest.controller');
+const { validateCreate, validateUpdate } = require('../middlewares/validateRepairRequest');
 
-router.post("/", createRepairRequest);
-router.get("/", getAllRepairRequests);
-router.get("/:id", getRepairRequestById);
-router.put("/:id", updateRepairRequest);
-router.delete("/:id", deleteRepairRequest);
-
+router.get('/', controller.getAll);
+router.post('/', validateCreate, controller.create);
+router.get('/:id', controller.load, controller.getById);
+router.put('/:id', validateUpdate, controller.load, controller.update);
+router.delete('/:id', controller.load, controller.remove);
 module.exports = router;

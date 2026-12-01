@@ -1,27 +1,40 @@
-﻿let repairRequests = [
-  {
-    id: 1,
-    computerId: 101,
-    symptom: "เปิดเครื่องไม่ติด หน้าจอดำ",
-    status: "pending",
-    technicianId: null,
-    resultNote: ""
-  },
-  {
-    id: 2,
-    computerId: 102,
-    symptom: "เชื่อมต่อ Wi-Fi วิทยาลัยไม่ได้",
-    status: "in_progress",
-    technicianId: 501,
-    resultNote: "กำลังตรวจสอบการ์ดแลน"
-  }
-];
+const STATUSES = ['รอดำเนินการ', 'กำลังซ่อม', 'รออะไหล่', 'ซ่อมเสร็จ'];
+const requests = new Map();
+let nextId = 1;
 
-let nextId = 3;
-const ALLOWED_STATUSES = ["pending", "in_progress", "waiting_parts", "done"];
+function create({ computerId, roomId, reporterId, symptom }) {
+  const item = {
+    requestId: nextId++, computerId, roomId, reporterId, symptom,
+    technicianId: null, status: STATUSES[0], resultNote: '',
+    createdAt: new Date().toISOString(), completedAt: null
+  };
+  requests.set(item.requestId, item);
+  return item;
+}
+
+create({ computerId: 'LAB1-PC01', roomId: 'LAB1', reporterId: 'std001', symptom: 'เปิดเครื่องไม่ติด' });
+
+function findAll({ status, roomId } = {}) {
+  return [...requests.values()].filter(item =>
+    (!status || item.status === status) && (!roomId || item.roomId === roomId));
+}
+
+const editable = ['computerId', 'roomId', 'symptom', 'status', 'technicianId', 'resultNote'];
+
+function update(item, body) {
+  for (const key of editable) {
+    if (Object.hasOwn(body, key)) item[key] = body[key];
+  }
+  if (item.status === 'ซ่อมเสร็จ') {
+    item.completedAt ??= new Date().toISOString();
+  } else {
+    item.completedAt = null;
+  }
+  return item;
+}
 
 module.exports = {
-  repairRequests,
-  ALLOWED_STATUSES,
-  getNextId: () => nextId++
+  STATUSES, editable, create, update, findAll,
+  findById: id => requests.get(id),
+  remove: id => requests.delete(id)
 };

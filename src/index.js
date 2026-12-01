@@ -1,4 +1,7 @@
-const http = require('http');
-const PORT = process.env.PORT || 3000;
-const server = http.createServer((req, res) => { res.writeHead(200, {'Content-Type': 'application/json'}); res.end(JSON.stringify({status: 'ok'})); });
-server.listen(PORT, () => console.log('Server running on port ' + PORT));
+const app = require('./app');
+function start() {
+  const port = process.env.PORT || 3000;
+  return app.listen(port, () => console.log('Repair API listening on port ' + port));
+}
+module.exports = { start };
+if (require.main === module) start();
