@@ -1,29 +1,19 @@
-const { STATUSES, editable } = require('../models/repairRequest.model');
-
-function validate(create) {
-  return (req, res, next) => {
-    const body = req.body ?? {};
-    const errors = [];
-    for (const key of ['computerId', 'roomId', ...(create ? ['reporterId'] : [])]) {
-      if ((create || key in body) && (typeof body[key] !== 'string' || !body[key].trim())) {
-        errors.push('กรุณาระบุ ' + key);
-      }
-    }
-    if ((create || 'symptom' in body) &&
-        (typeof body.symptom !== 'string' || body.symptom.trim().length < 5)) {
-      errors.push('symptom ต้องยาวอย่างน้อย 5 ตัวอักษร');
-    }
-    if (!create) {
-      if (!editable.some(key => Object.hasOwn(body, key))) errors.push('กรุณาระบุข้อมูลที่ต้องการแก้ไข');
-      if ('status' in body && !STATUSES.includes(body.status)) errors.push('สถานะไม่ถูกต้อง');
-      if (body.technicianId != null && (typeof body.technicianId !== 'string' || !body.technicianId.trim())) {
-        errors.push('รหัสช่างไม่ถูกต้อง');
-      }
-      if ('resultNote' in body && typeof body.resultNote !== 'string') errors.push('ผลการซ่อมต้องเป็นข้อความ');
-    }
-    if (errors.length) return res.status(400).json({ success: false, errors });
-    next();
-  };
+const {STATUSES} = require('../models/repairRequest.model');
+const valid = (s,min,max) => typeof s==='string' && s.trim().length>=min && s.length<=max;
+function validateCreate(req,res,next) {
+  const b=req.body||{};
+  if(!valid(b.computerId,1,20)||!valid(b.reporterId,1,20)||!valid(b.symptom,5,255))
+    return res.status(400).json({success:false,message:'ระบุ computerId, reporterId และ symptom ยาว 5–255 ตัวอักษร'});
+  next();
 }
-
-module.exports = { validateCreate: validate(true), validateUpdate: validate(false) };
+function validateUpdate(req,res,next) {
+  const b=req.body||{};
+  const keys=Object.keys(b);
+  if(!keys.length || keys.some(k=>!['status','symptom','resultNote'].includes(k)) ||
+    (b.status!==undefined && !STATUSES.includes(b.status)) ||
+    (b.symptom!==undefined && !valid(b.symptom,5,255)) ||
+    (b.resultNote!==undefined && !valid(b.resultNote,0,255)))
+    return res.status(400).json({success:false,message:'ตรวจ status, symptom หรือ resultNote ใช้ /accept เพื่อรับงาน'});
+  next();
+}
+module.exports={validateCreate,validateUpdate};
